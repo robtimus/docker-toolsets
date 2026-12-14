@@ -1,6 +1,6 @@
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM eclipse-temurin:25-jdk-alpine AS build
 
-ARG DEPENDENCY_CHECK_VERSION=13.0.0
+ARG DEPENDENCY_CHECK_VERSION=13.1.0
 
 RUN "$JAVA_HOME/bin/jlink" \
         --compress=zip-6 \
@@ -8,7 +8,8 @@ RUN "$JAVA_HOME/bin/jlink" \
         --add-modules java.base,java.compiler,java.datatransfer,jdk.crypto.ec,java.desktop,java.instrument,java.logging,java.management,java.naming,java.rmi,java.scripting,java.security.sasl,java.sql,java.transaction.xa,java.xml,jdk.unsupported,jdk.net \
         --output /jdk
 
-RUN    apk add --no-cache --virtual .build-deps curl \
+RUN    apk upgrade --no-cache \
+    && apk add --no-cache --virtual .build-deps curl \
     && curl -Ls https://github.com/dependency-check/DependencyCheck/releases/download/v${DEPENDENCY_CHECK_VERSION}/dependency-check-${DEPENDENCY_CHECK_VERSION}-release.zip -o /tmp/dependency-check.zip \
     && unzip /tmp/dependency-check.zip -d /usr/share \
     && rm /tmp/dependency-check.zip
